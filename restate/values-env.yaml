@@ -27,6 +27,13 @@ extraEnv:
     value: us-east-2
   - name: RESTATE_WORKER__SNAPSHOTS__DESTINATION       # see 2. above
     value: s3://restate-argocd-eks-snapshots-171d0c/restate/snapshots   # a bucket/prefix only this cluster uses; empty it before reinstalling
+  # Latency benchmarking only: don't sync the log to disk on each write.
+  # NOT DURABLE: a node crash can lose writes Restate already acknowledged.
+  # Remove both to go back to Restate's default (fsync on).
+  - name: RESTATE_LOG_SERVER__ROCKSDB_DISABLE_WAL_FSYNC  # the replicated log (default provider)
+    value: "true"
+  - name: RESTATE_BIFROST__LOCAL__ROCKSDB_DISABLE_WAL_FSYNC  # the local log, if used
+    value: "true"
 
 # If your pod policy requires specific user/group IDs, override the chart
 # defaults (UID 1000, GID 3000, fsGroup 2000) here:
